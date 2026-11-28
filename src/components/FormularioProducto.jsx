@@ -1,19 +1,22 @@
 import { useState } from 'react';
-import { categorias } from '../data/productos.js';
 
 const productoVacio = {
   codigo: '',
   nombre: '',
-  categoria: '',
+  categoriaId: '',
   precio: '',
   descripcion: '',
   imagen: '',
   oferta: false,
 };
 
-export default function FormularioProducto({ producto, alGuardar }) {
+export default function FormularioProducto({ producto, categorias = [], guardando, alGuardar }) {
   const editando = Boolean(producto);
-  const [datos, setDatos] = useState(producto || productoVacio);
+  const [datos, setDatos] = useState(() => producto ? {
+    ...producto,
+    imagen: producto.imagen ?? '',
+    categoriaId: producto.categoria.id,
+  } : productoVacio);
 
   function cambiarDato(evento) {
     const { name, value, type, checked } = evento.target;
@@ -22,7 +25,16 @@ export default function FormularioProducto({ producto, alGuardar }) {
 
   function manejarEnvio(evento) {
     evento.preventDefault();
-    alGuardar({ ...datos, precio: Number(datos.precio) });
+    const { codigo, nombre, precio, descripcion, imagen, oferta, categoriaId } = datos;
+    alGuardar({
+      codigo,
+      nombre,
+      precio: Number(precio),
+      descripcion,
+      imagen,
+      oferta,
+      categoria: { id: Number(categoriaId) },
+    });
   }
 
   return (
@@ -37,10 +49,10 @@ export default function FormularioProducto({ producto, alGuardar }) {
       </div>
       <div className="mb-3">
         <label className="form-label" htmlFor="categoria-producto">Categoría</label>
-        <select className="form-select" id="categoria-producto" name="categoria" value={datos.categoria} onChange={cambiarDato} required>
+        <select className="form-select" id="categoria-producto" name="categoriaId" value={datos.categoriaId} onChange={cambiarDato} required>
           <option value="">Seleccione</option>
           {categorias.map((categoria) => (
-            <option key={categoria} value={categoria}>{categoria}</option>
+            <option key={categoria.id} value={categoria.id}>{categoria.nombre}</option>
           ))}
         </select>
       </div>
@@ -60,7 +72,7 @@ export default function FormularioProducto({ producto, alGuardar }) {
         <input className="form-check-input" id="oferta-producto" name="oferta" type="checkbox" checked={datos.oferta} onChange={cambiarDato} />
         <label className="form-check-label" htmlFor="oferta-producto">Producto en oferta</label>
       </div>
-      <button className="btn btn-primary" type="submit">Guardar producto</button>
+      <button className="btn btn-primary" type="submit" disabled={guardando}>Guardar producto</button>
     </form>
   );
 }

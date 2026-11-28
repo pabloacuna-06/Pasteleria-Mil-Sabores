@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { categorias } from '../data/productos.js';
-import { obtenerProductos } from '../services/productosService.js';
+import useCatalogo from '../hooks/useCatalogo.js';
+import EstadoCatalogo from '../components/EstadoCatalogo.jsx';
 import ProductoCard from '../components/ProductoCard.jsx';
 import FiltroProductos from '../components/FiltroProductos.jsx';
 
 export default function Productos() {
-  const productos = obtenerProductos();
+  const { productos, cargando, error } = useCatalogo();
+  const categorias = [...new Set(productos.map((producto) => producto.categoria))];
   const [busqueda, setBusqueda] = useState('');
   const [categoria, setCategoria] = useState('');
 
@@ -26,7 +27,8 @@ export default function Productos() {
         alCambiarBusqueda={setBusqueda}
         alCambiarCategoria={setCategoria}
       />
-      {productosFiltrados.length === 0 && <p>No se encontraron productos.</p>}
+      <EstadoCatalogo cargando={cargando} error={error} />
+      {!cargando && !error && productosFiltrados.length === 0 && <p>No se encontraron productos.</p>}
       <div className="row g-4 mb-4">
         {productosFiltrados.map((producto) => (
           <div className="col-12 col-md-6 col-lg-3" key={producto.codigo}>

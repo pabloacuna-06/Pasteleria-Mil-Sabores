@@ -1,11 +1,13 @@
-import { categorias } from '../data/productos.js';
-import { obtenerProductos } from '../services/productosService.js';
+import useCatalogo from '../hooks/useCatalogo.js';
+import EstadoCatalogo from '../components/EstadoCatalogo.jsx';
 
 export default function Categorias() {
-  const productos = obtenerProductos();
+  const { productos, cargando, error } = useCatalogo();
+  const categorias = [...new Set(productos.map((producto) => producto.categoria))];
   return (
     <section>
       <h1 className="mb-3">Categorías</h1>
+      <EstadoCatalogo cargando={cargando} error={error} />
       <ul className="list-group">
         {categorias.map((categoria) => (
           <li className="list-group-item" key={categoria}>

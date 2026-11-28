@@ -1,42 +1,78 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import FormularioProducto from '../components/FormularioProducto.jsx';
-import {
-  obtenerProductoPorCodigo,
-  crearProducto,
-  editarProducto,
-} from '../services/productosService.js';
+import { consultarCategorias, consultarProductos, guardarProducto } from '../services/catalogoService.js';
 
 export default function ProductoFormulario() {
   const { codigo } = useParams();
+  return <EditorProducto key={codigo ?? ''} codigo={codigo} />;
+}
+
+function EditorProducto({ codigo }) {
   const navigate = useNavigate();
+  const [producto, setProducto] = useState();
+  const [categorias, setCategorias] = useState([]);
+  const [cargando, setCargando] = useState(true);
+  const [guardando, setGuardando] = useState(false);
+  const [errorCarga, setErrorCarga] = useState('');
   const [error, setError] = useState('');
-  const producto = codigo ? obtenerProductoPorCodigo(codigo) : undefined;
 
-  if (codigo && !producto) {
-    return (
-      <section>
-        <h1 className="mb-3">Producto no encontrado</h1>
-        <Link className="btn btn-primary" to="/admin/productos">Volver a la administración</Link>
-      </section>
-    );
-  }
+  useEffect(() => {
+    const controlador = new AbortController();
 
-  function guardar(datos) {
-    if (codigo) {
-      editarProducto(codigo, datos);
-    } else if (!crearProducto(datos)) {
-      setError('Ya existe un producto con ese código.');
-      return;
+    async function cargarFormulario() {
+      try {
+        const [listaCategorias, productos] = await Promise.all([
+          consultarCategorias(controlador.signal),
+          codigo ? consultarProductos(controlador.signal) : [],
+        ]);
+
+        if (!controlador.signal.aborted) {
+          setCategorias(listaCategorias);
+          setProducto(productos.find((item) => item.codigo === codigo));
+        }
+      } catch {
+        if (!controlador.signal.aborted) {
+          setErrorCarga('No se pudieron cargar los datos del formulario.');
+        }
+      } finally {
+        if (!controlador.signal.aborted) {
+          setCargando(false);
+        }
+      }
     }
-    navigate('/admin/productos');
+
+    cargarFormulario();
+    return () => controlador.abort();
+  }, [codigo]);
+
+  async function guardar(datos) {
+    setGuardando(true);
+    setError('');
+
+    try {
+      await guardarProducto(datos, producto?.id);
+      navigate('/admin/productos', {
+        state: { exito: codigo ? 'Producto actualizado correctamente.' : 'Producto creado correctamente.' },
+      });
+    } catch (fallo) {
+      setError(fallo instanceof TypeError ? 'No se pudo conectar con el servidor.' : fallo.message);
+      setGuardando(false);
+    }
   }
+
+  const noEncontrado = codigo && !producto && !cargando && !errorCarga;
 
   return (
     <section>
       <h1 className="mb-3">{codigo ? 'Editar producto' : 'Nuevo producto'}</h1>
-      {error && <p className="alert alert-danger" role="alert">{error}</p>}
-      <FormularioProducto producto={producto} alGuardar={guardar} />
+      {cargando && <p role="status">Cargando formulario…</p>}
+      {guardando && <p role="status">Guardando producto…</p>}
+      {(errorCarga || error) && <p className="alert alert-danger" role="alert">{errorCarga || error}</p>}
+      {noEncontrado && <p role="alert">Producto no encontrado.</p>}
+      {!cargando && !errorCarga && !noEncontrado && (
+        <FormularioProducto producto={producto} categorias={categorias} guardando={guardando} alGuardar={guardar} />
+      )}
       <Link className="btn btn-outline-secondary mt-3" to="/admin/productos">Cancelar</Link>
     </section>
   );

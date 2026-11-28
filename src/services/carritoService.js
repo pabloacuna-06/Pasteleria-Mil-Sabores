@@ -7,7 +7,7 @@ function guardarCarrito(carrito) {
   localStorage.setItem(CLAVE_CARRITO, JSON.stringify(carrito));
 }
 
-// Devuelve lo guardado: una lista como [{ codigo: 'TC001', cantidad: 2 }].
+// Las líneas guardadas antes de la integración pueden tener solo código y cantidad.
 export function obtenerCarrito() {
   const datos = localStorage.getItem(CLAVE_CARRITO);
 
@@ -24,11 +24,11 @@ export function obtenerCarrito() {
 }
 
 // Devuelve el carrito con los datos completos de cada producto: [{ producto, cantidad }].
-// Si un producto fue eliminado desde el admin, no se incluye.
+// Las líneas antiguas buscan el producto en el catálogo local.
 export function obtenerItemsCarrito() {
   return obtenerCarrito()
     .map((linea) => ({
-      producto: obtenerProductoPorCodigo(linea.codigo),
+      producto: linea.producto ?? obtenerProductoPorCodigo(linea.codigo),
       cantidad: linea.cantidad,
     }))
     .filter((item) => item.producto !== undefined);
@@ -36,14 +36,17 @@ export function obtenerItemsCarrito() {
 
 // Agrega un producto al carrito (si ya está, suma 1 a la cantidad).
 // Esta es la función que debe usar el botón "Agregar al carrito".
-export function agregarAlCarrito(codigo) {
+export function agregarAlCarrito(codigo, producto) {
   const carrito = obtenerCarrito();
   const linea = carrito.find((item) => item.codigo === codigo);
 
   if (linea) {
     linea.cantidad += 1;
+    if (producto) {
+      linea.producto = producto;
+    }
   } else {
-    carrito.push({ codigo, cantidad: 1 });
+    carrito.push({ codigo, cantidad: 1, producto });
   }
 
   guardarCarrito(carrito);

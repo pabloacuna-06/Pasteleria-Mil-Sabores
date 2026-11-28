@@ -1,11 +1,21 @@
 import { useParams, Link } from 'react-router-dom';
-import { obtenerProductos } from '../services/productosService.js';
+import useCatalogo from '../hooks/useCatalogo.js';
+import EstadoCatalogo from '../components/EstadoCatalogo.jsx';
 import { agregarAlCarrito } from '../services/carritoService.js';
 
 export default function DetalleProducto() {
-  const productos = obtenerProductos();
+  const { productos, cargando, error } = useCatalogo();
   const { codigo } = useParams();
   const producto = productos.find((producto) => producto.codigo === codigo);
+
+  if (cargando || error) {
+    return (
+      <section>
+        <EstadoCatalogo cargando={cargando} error={error} />
+        <Link className="btn btn-primary" to="/productos">Volver a productos</Link>
+      </section>
+    );
+  }
 
   if (!producto) {
     return (
@@ -29,7 +39,7 @@ export default function DetalleProducto() {
           <p className="card-text">{producto.descripcion}</p>
           <p className="fw-bold">${producto.precio.toLocaleString('es-CL')}</p>
           <button className="btn btn-primary" type="button" onClick={() => {
-            agregarAlCarrito(producto.codigo);
+            agregarAlCarrito(producto.codigo, producto);
             window.alert('Producto agregado al carrito.');
           }}>
             Agregar al carrito

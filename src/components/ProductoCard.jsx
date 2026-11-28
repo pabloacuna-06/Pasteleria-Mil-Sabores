@@ -18,7 +18,7 @@ export default function ProductoCard({ producto }) {
             Ver detalle
           </Link>
           <button className="btn btn-primary" type="button" onClick={() => {
-            agregarAlCarrito(producto.codigo);
+            agregarAlCarrito(producto.codigo, producto);
             window.alert('Producto agregado al carrito.');
           }}>
             Agregar al carrito
