@@ -5,7 +5,7 @@ import EstadoCatalogo from '../components/EstadoCatalogo.jsx';
 import ProductoCard from '../components/ProductoCard.jsx';
 import FiltroProductos from '../components/FiltroProductos.jsx';
 
-export default function Productos() {
+export default function Productos({ soloLectura = false }) {
   const { productos, cargando, error } = useCatalogo();
   const categorias = [...new Set(productos.map((producto) => producto.categoria))];
   const [busqueda, setBusqueda] = useState('');
@@ -32,11 +32,13 @@ export default function Productos() {
       <div className="row g-4 mb-4">
         {productosFiltrados.map((producto) => (
           <div className="col-12 col-md-6 col-lg-3" key={producto.codigo}>
-            <ProductoCard producto={producto} />
+            <ProductoCard producto={producto} soloLectura={soloLectura} />
           </div>
         ))}
       </div>
-      <Link className="btn btn-primary" to="/">Volver al inicio</Link>
+      <Link className="btn btn-primary" to={soloLectura ? '/gestion/ordenes' : '/'}>
+        {soloLectura ? 'Ir a pedidos' : 'Volver al inicio'}
+      </Link>
     </section>
   );
 }

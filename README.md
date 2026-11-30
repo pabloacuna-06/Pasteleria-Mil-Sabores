@@ -7,7 +7,7 @@
 
 ## Descripción
 
-Tienda de pastelería migrada a React para la Evaluación Parcial 2 de Desarrollo Fullstack II. Permite explorar productos, administrar el catálogo y realizar compras simuladas.
+Tienda de pastelería en React conectada al backend Spring Boot. Permite explorar productos, iniciar sesion, comprar y revisar pedidos segun el rol.
 
 ## Tecnologías
 
@@ -23,7 +23,7 @@ Tienda de pastelería migrada a React para la Evaluación Parcial 2 de Desarroll
 ## Funcionalidades
 
 - Inicio.
-- Catálogo inicial de 16 productos, actualizable desde Administración.
+- Catálogo cargado desde MySQL mediante la API.
 - Búsqueda por nombre o código y filtro por categoría.
 - Categorías con cantidades de productos actuales.
 - Ofertas.
@@ -31,16 +31,18 @@ Tienda de pastelería migrada a React para la Evaluación Parcial 2 de Desarroll
 - Nosotros.
 - Blogs y detalle de publicaciones.
 - Contacto.
-- Registro básico.
-- Inicio de sesión simulado.
+- Registro de clientes e inicio de sesión con JWT.
+- Sesión persistente y cierre de sesión.
 - Carrito persistente.
 - Cambio de cantidades, eliminación de productos y vaciado del carrito.
-- Checkout simulado.
+- Checkout que crea una orden real en el backend.
 - Retiro en tienda o despacho a domicilio.
-- Resumen de compra realizada con cliente, entrega, productos, cantidades, subtotales y total.
+- Total y subtotales calculados nuevamente por el servidor.
+- Historial de compras del cliente.
+- Revisión y cambio de estado de pedidos para vendedor y administrador.
 - Administración CRUD de productos: crear, consultar, editar y eliminar.
 - Compra exitosa y vista simulada de error. La vista de error está disponible en `/compra-error`, pero no está conectada al checkout.
-- Diez pruebas unitarias.
+- Quince pruebas automatizadas.
 
 ## Componentes propios
 
@@ -69,8 +71,8 @@ Vite mostrará una dirección local, normalmente http://localhost:5173/.
 npm test
 ```
 
-- 7 archivos de pruebas.
-- 10 pruebas unitarias.
+- 8 archivos de pruebas.
+- 15 pruebas.
 - Vitest y React Testing Library.
 - Vitest fue utilizado siguiendo la recomendación del docente.
 
@@ -82,9 +84,9 @@ npm run build
 
 La compilación se genera en la carpeta `dist`.
 
-## Persistencia simulada
+## Persistencia
 
-Los productos y el carrito utilizan localStorage para guardar datos en el navegador. No existe backend ni base de datos real.
+La sesión JWT y el carrito se guardan en `localStorage`. Los usuarios, productos y ordenes se guardan en MySQL mediante el backend local en `http://localhost:8080`.
 
 ## Compra simulada
 
@@ -92,10 +94,10 @@ Los productos y el carrito utilizan localStorage para guardar datos en el navega
 - No existe pasarela de pago.
 - No se realiza ningún cobro real.
 
-## Limitaciones académicas
+## Roles
 
-- Login y registro son demostrativos.
-- Persistencia local en el navegador.
-- Sin backend.
-- Sin autenticación segura.
-- Las imágenes externas requieren internet.
+- `CLIENTE`: carrito, checkout y sus propias compras.
+- `VENDEDOR`: productos y revisión de pedidos.
+- `ADMINISTRADOR`: las opciones del vendedor y eliminación de productos.
+
+Las imágenes externas requieren conexión a internet.

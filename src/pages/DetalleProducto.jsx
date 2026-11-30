@@ -3,7 +3,7 @@ import useCatalogo from '../hooks/useCatalogo.js';
 import EstadoCatalogo from '../components/EstadoCatalogo.jsx';
 import { agregarAlCarrito } from '../services/carritoService.js';
 
-export default function DetalleProducto() {
+export default function DetalleProducto({ soloLectura = false }) {
   const { productos, cargando, error } = useCatalogo();
   const { codigo } = useParams();
   const producto = productos.find((producto) => producto.codigo === codigo);
@@ -38,12 +38,14 @@ export default function DetalleProducto() {
           <p className="card-text">{producto.categoria}</p>
           <p className="card-text">{producto.descripcion}</p>
           <p className="fw-bold">${producto.precio.toLocaleString('es-CL')}</p>
-          <button className="btn btn-primary" type="button" onClick={() => {
-            agregarAlCarrito(producto.codigo, producto);
-            window.alert('Producto agregado al carrito.');
-          }}>
-            Agregar al carrito
-          </button>
+          {!soloLectura && (
+            <button className="btn btn-primary" type="button" onClick={() => {
+              agregarAlCarrito(producto.codigo, producto);
+              window.alert('Producto agregado al carrito.');
+            }}>
+              Agregar al carrito
+            </button>
+          )}
         </div>
       </article>
       <Link className="btn btn-primary" to="/productos">Volver a productos</Link>

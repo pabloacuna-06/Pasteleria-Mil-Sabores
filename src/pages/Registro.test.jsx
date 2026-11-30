@@ -1,8 +1,9 @@
 import { render, screen, fireEvent } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import Registro from './Registro.jsx';
 
 test('muestra error cuando las contraseñas son diferentes', () => {
-  render(<Registro />);
+  render(<MemoryRouter><Registro /></MemoryRouter>);
 
   fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: 'Pablo' } });
   fireEvent.change(screen.getByLabelText('Correo'), { target: { value: 'pablo@example.com' } });

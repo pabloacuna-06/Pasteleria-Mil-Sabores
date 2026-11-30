@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { consultarProductos, eliminarProducto } from '../services/catalogoService.js';
+import { obtenerSesion } from '../services/authService.js';
 
 export default function AdminProductos() {
+  const puedeEliminar = obtenerSesion()?.rol === 'ADMINISTRADOR';
   const { state } = useLocation();
   const [productos, setProductos] = useState([]);
   const [cargando, setCargando] = useState(true);
@@ -84,7 +86,9 @@ export default function AdminProductos() {
                 <td>${producto.precio.toLocaleString('es-CL')}</td>
                 <td>
                   <Link className="btn btn-outline-primary btn-sm me-2" to={`/admin/productos/editar/${encodeURIComponent(producto.codigo)}`}>Editar</Link>
-                  <button className="btn btn-outline-danger btn-sm" type="button" disabled={eliminando} onClick={() => eliminar(producto)}>Eliminar</button>
+                  {puedeEliminar && (
+                    <button className="btn btn-outline-danger btn-sm" type="button" disabled={eliminando} onClick={() => eliminar(producto)}>Eliminar</button>
+                  )}
                 </td>
               </tr>
             ))}

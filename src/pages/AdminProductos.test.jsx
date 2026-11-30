@@ -31,6 +31,11 @@ function abrirPanel(ruta) {
 }
 
 beforeEach(() => {
+  localStorage.setItem('sesionMilSabores', JSON.stringify({
+    token: 'token-de-prueba',
+    rol: 'ADMINISTRADOR',
+    nombre: 'Admin',
+  }));
   vi.stubGlobal('fetch', vi.fn(async (url) => ({
     ok: true,
     json: async () => url.endsWith('/categorias') ? [categoria] : [producto],
@@ -38,6 +43,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  localStorage.clear();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
@@ -99,6 +105,9 @@ test('elimina por ID solo al confirmar y conserva la fila ante un error', async 
 
   fireEvent.click(eliminar);
   expect(await screen.findByText('Producto eliminado correctamente.')).toBeInTheDocument();
-  expect(fetch).toHaveBeenCalledWith(`${urlProductos}/42`, { method: 'DELETE' });
+  expect(fetch).toHaveBeenCalledWith(`${urlProductos}/42`, expect.objectContaining({
+    method: 'DELETE',
+    headers: { Authorization: 'Bearer token-de-prueba' },
+  }));
   await waitFor(() => expect(screen.queryByText(producto.nombre)).not.toBeInTheDocument());
 });

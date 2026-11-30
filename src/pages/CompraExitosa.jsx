@@ -2,37 +2,34 @@ import { Link, useLocation } from 'react-router-dom';
 
 export default function CompraExitosa() {
   const { state } = useLocation();
-  const resumen = state?.resumen;
+  const orden = state?.orden;
 
   return (
     <section>
       <div className="alert alert-success">
-        <h1 className="mb-3">Compra realizada</h1>
-        <p>Compra simulada realizada correctamente.</p>
-        <p className="mb-0">No se realizó ningún cobro real.</p>
+        <h1 className="mb-3">Pedido registrado</h1>
+        <p className="mb-0">Tu pedido fue guardado y quedó pendiente de revisión.</p>
       </div>
-      {resumen && (
+      {orden && (
         <div className="card mb-3">
           <div className="card-body">
-            <h2 className="h5">Resumen de la compra</h2>
-            <p>Cliente: {resumen.nombre}</p>
-            <p>Correo: {resumen.correo}</p>
-            <p>Dirección: {resumen.direccion}</p>
-            <p>Forma de entrega: {resumen.formaEntrega}</p>
+            <h2 className="h5">Pedido #{orden.id}</h2>
+            <p>Estado: {orden.estado}</p>
+            <p>Dirección: {orden.direccion}</p>
+            <p>Forma de entrega: {orden.formaEntrega}</p>
             <ul className="list-group mb-3">
-              {resumen.productos.map((producto) => (
-                <li className="list-group-item" key={producto.codigo}>
-                  <p>{producto.nombre}</p>
-                  <p>Cantidad: {producto.cantidad}</p>
-                  <p className="mb-0">Subtotal: ${producto.subtotal.toLocaleString('es-CL')}</p>
+              {orden.detalles.map((detalle) => (
+                <li className="list-group-item" key={detalle.id}>
+                  {detalle.nombreProducto} — {detalle.cantidad} unidad(es) — ${detalle.subtotal.toLocaleString('es-CL')}
                 </li>
               ))}
             </ul>
-            <p className="fw-bold mb-0">Total final: ${resumen.total.toLocaleString('es-CL')}</p>
+            <p className="fw-bold mb-0">Total confirmado por el servidor: ${orden.total.toLocaleString('es-CL')}</p>
           </div>
         </div>
       )}
-      <Link className="btn btn-primary" to="/productos">Seguir comprando</Link>
+      <Link className="btn btn-primary me-2" to="/mis-ordenes">Ver mis compras</Link>
+      <Link className="btn btn-outline-secondary" to="/productos">Seguir comprando</Link>
     </section>
   );
 }

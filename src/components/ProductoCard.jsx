@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { agregarAlCarrito } from '../services/carritoService.js';
 
-export default function ProductoCard({ producto }) {
+export default function ProductoCard({ producto, soloLectura = false }) {
   return (
     <article className="card h-100">
       {producto.imagen && (
@@ -17,12 +17,14 @@ export default function ProductoCard({ producto }) {
           <Link className="btn btn-primary" to={`/productos/${producto.codigo}`}>
             Ver detalle
           </Link>
-          <button className="btn btn-primary" type="button" onClick={() => {
-            agregarAlCarrito(producto.codigo, producto);
-            window.alert('Producto agregado al carrito.');
-          }}>
-            Agregar al carrito
-          </button>
+          {!soloLectura && (
+            <button className="btn btn-primary" type="button" onClick={() => {
+              agregarAlCarrito(producto.codigo, producto);
+              window.alert('Producto agregado al carrito.');
+            }}>
+              Agregar al carrito
+            </button>
+          )}
         </div>
       </div>
     </article>

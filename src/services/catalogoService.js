@@ -1,4 +1,5 @@
-const URL_API = 'http://localhost:8080/api/v1';
+import { solicitarConSesion, URL_API } from './authService.js';
+
 const URL_PRODUCTOS = `${URL_API}/productos`;
 
 export async function consultarProductos(signal) {
@@ -31,9 +32,11 @@ export async function consultarCategorias(signal) {
 
 export async function guardarProducto(datos, id) {
   const editando = id !== undefined;
-  const respuesta = await fetch(editando ? `${URL_PRODUCTOS}/${id}` : URL_PRODUCTOS, {
+  const respuesta = await solicitarConSesion(editando ? `${URL_PRODUCTOS}/${id}` : URL_PRODUCTOS, {
     method: editando ? 'PUT' : 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+    },
     body: JSON.stringify(datos),
   });
 
@@ -47,7 +50,9 @@ export async function guardarProducto(datos, id) {
 }
 
 export async function eliminarProducto(id) {
-  const respuesta = await fetch(`${URL_PRODUCTOS}/${id}`, { method: 'DELETE' });
+  const respuesta = await solicitarConSesion(`${URL_PRODUCTOS}/${id}`, {
+    method: 'DELETE',
+  });
 
   if (!respuesta.ok) {
     throw new Error('No se pudo eliminar el producto.');
